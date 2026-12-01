@@ -14,7 +14,7 @@
         public string ApprovedByID { get; set; } // Like: abcd
         public string CommentsOnNotApproved { get; set; } // Like: "Please change...."
 
-        public string[] RequiredCoursesIDs { get; set; } // Like [FotoTeknikIntro]
+        public string[] RequiredExamIDs { get; set; } // Like [FotoTeknikIntro]
 
         public bool Active { get; set; } // True
 
