@@ -16,6 +16,8 @@
 [Dd]ebug/
 [Dd]ebugPublic/
 [Rr]elease/
+[Oo]utput/
+[Oo]utput-inspect/
 x64/
 x86/
 bld/
