@@ -43,6 +43,35 @@ jobs:
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_0C3BB92779F0469582F5699EA6FDE8AD }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_62277F27F1BB4BEAB5C4856B7BE53502 }}
 
+      - name: Configure Azure app settings
+        uses: azure/appservice-settings@v1
+        with:
+          app-name: 'bejolearn-course'
+          slot-name: 'Production'
+          app-settings-json: |
+            [
+              {
+                "name": "CosmosDbConnectionString",
+                "value": "${{ secrets.COSMOSDBCONNECTIONSTRING }}",
+                "slotSetting": false
+              },
+              {
+                "name": "FUNCTIONS_EXTENSION_VERSION",
+                "value": "~4",
+                "slotSetting": false
+              },
+              {
+                "name": "FUNCTIONS_WORKER_RUNTIME",
+                "value": "dotnet-isolated",
+                "slotSetting": false
+              },
+              {
+                "name": "FUNCTIONS_WORKER_RUNTIME_VERSION",
+                "value": "10.0",
+                "slotSetting": false
+              }
+            ]
+
       - name: 'Run Azure Functions Action'
         uses: Azure/functions-action@v1
         id: fa
