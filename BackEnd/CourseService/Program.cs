@@ -1,6 +1,8 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using CourseService.Repositories;
+using CourseService.Security;
 
 namespace CourseService
 {
@@ -14,6 +16,8 @@ namespace CourseService
                 {
                     services.AddApplicationInsightsTelemetryWorkerService();
                     services.ConfigureFunctionsApplicationInsights();
+                    services.AddSingleton<ICourseRepository, CosmosCourseRepository>();
+                    services.AddSingleton<ITokenValidator, EntraTokenValidator>();
                 })
                 .Build();
 

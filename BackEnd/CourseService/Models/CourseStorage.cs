@@ -1,77 +1,114 @@
-﻿namespace CourseService.Models
+using System.Text.Json.Serialization;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+
+namespace CourseService.Models;
+
+public enum CourseStatus { Draft, Submitted, Rejected, Published, Archived }
+
+public sealed class CourseStorage
 {
-    public class CourseStorage
+    public const string DocumentTypeName = "Course";
+
+    public string DocumentType => DocumentTypeName;
+
+    [JsonPropertyName("id")]
+    [JsonProperty("id")]
+    public string ID => CreateId(CourseID, Version);
+
+    public static string CreateId(string courseId, int version) =>
+        $"Course_{courseId}_{version}";
+
+    // Keep this property name stable. It is the Cosmos DB partition key.
+    public string PartitionKey { get; set; } = string.Empty;
+
+    public string CourseGroup { get; set; } = string.Empty;
+    public string CourseID { get; set; } = string.Empty;
+    public int Version { get; set; }
+
+    public string OwnerID { get; set; } = string.Empty;
+    public string? ApprovedByID { get; set; }
+    public string? CommentsOnNotApproved { get; set; }
+
+    [Newtonsoft.Json.JsonConverter(typeof(StringEnumConverter))]
+    public CourseStatus Status { get; set; } = CourseStatus.Draft;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? SubmittedAt { get; set; }
+    public DateTimeOffset? ApprovedAt { get; set; }
+
+    public string[] RequiredExamIDs { get; set; } = [];
+
+    public string Headline { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+
+    public Page[] Pages { get; set; } = [];
+
+    public sealed class Page
     {
-        public string ID => $"{CourseID}_{Version}";  // Like: FotoTeknikMellem_2
-        
-        public string PartitionKey { get; set; } // Like: DAN, ENG, GER, SVE...
+        public string PageID { get; set; } = Guid.NewGuid().ToString("N");
+        public int PageNumber { get; set; }
+        public string Headline { get; set; } = string.Empty;
+        public Section[] Sections { get; set; } = [];
+    }
 
-        public string CourseGroup { get; set; } // Like Foto, Programming, IT, Language ect
-        public string CourseID { get; set; } // Like: FotoTeknikMellem
-        public int Version { get; set; } // like: 2
+    public enum SectionType
+    {
+        TextWithImage,
+        ShowHide,
+        Slider,
+        Questions,
+    }
 
-        public string OwnerID { get; set; } // Like: 1234
-        public string ApprovedByID { get; set; } // Like: abcd
-        public string CommentsOnNotApproved { get; set; } // Like: "Please change...."
+    public sealed class Section
+    {
+        public string SectionID { get; set; } = Guid.NewGuid().ToString("N");
+        public int SectionNumber { get; set; }
+        public string SectionHeadline { get; set; } = string.Empty;
+        [Newtonsoft.Json.JsonConverter(typeof(StringEnumConverter))]
+        public SectionType Type { get; set; }
 
-        public string[] RequiredExamIDs { get; set; } // Like [FotoTeknikIntro]
+        public TextWithImage? TextWithImages { get; set; }
+        public SliderOption[] Slider { get; set; } = [];
+        public ShowHideTextWithImage? ShowHide { get; set; }
+        public Question[] Questions { get; set; } = [];
+    }
 
-        public bool Active { get; set; } // True
+    public sealed class ShowHideTextWithImage
+    {
+        public string Headline { get; set; } = string.Empty;
+        public bool DefaultShown { get; set; }
+        public string Text { get; set; } = string.Empty;
+        public string ImgSrc { get; set; } = string.Empty;
+    }
 
-        public string Headline { get; set; } // Like: Introduktion til foto teknik
-        public string Description { get; set; } // Her lærer du om lukkertid, blænder og ISO
+    public sealed class TextWithImage
+    {
+        public string Text { get; set; } = string.Empty;
+        public string ImgSrc { get; set; } = string.Empty;
+    }
 
-        public Page[] Pages { get; set; } // Sider med information, som sider i en bog
+    public sealed class SliderOption
+    {
+        public string OptionID { get; set; } = Guid.NewGuid().ToString("N");
+        public string Label { get; set; } = string.Empty;
+        public string Text { get; set; } = string.Empty;
+        public string ImgSrc { get; set; } = string.Empty;
+    }
 
+    public sealed class Question
+    {
+        public int QuestionNumber { get; set; }
+        public string Text { get; set; } = string.Empty;
+        public string ImgSrc { get; set; } = string.Empty;
+        public Answer[] Answers { get; set; } = [];
+    }
 
-        public class Page
-        {
-            public int PageNumber { get; set; } // 1
-            public string Headline { get; set; } // Intro til kamera, Stille skarp, Lukkertid, Blænde, ISO, komposition
-
-            public Section[] Sections { get; set; }
-
-
-            public class Section
-            {
-                public int SectionNumber { get; set; } // 1
-
-                public string SectionHeadline { get; set; }
-
-                public TextWithImage TextWithImages { get; set; } // En sektion kan bestå af et tekstfelt med evt billede
-                public TextWithImage[] Slider { get; set; } // Der kan være flere tekstfelter med tilhørende billede i en sektion, som brugeren kan bladre igennem - f.x. f/2.0 og billede, f/8.0 og billede og f/22 og billede
-                public ShowHideTextWithImage ShowHide { get; set; } // Der kan være en sektion med en overskrift, som brugeren kan klikke på for at se teksten og evt billede
-
-                public Question[] Questions { get; set; }  // Der kan være spørgsmål for at sikre at brugeren forstod siden
-
-                public class ShowHideTextWithImage
-                {
-                    public string Headline { get; set; }
-                    public bool DefaultShown { get; set; }
-                    public string Text { get; set; } // Tekst i en given sektion
-                    public string ImgSrc { get; set; } // Sti til evt billede
-                }
-                public class TextWithImage
-                {
-                    public string Text { get; set; } // Tekst i en given sektion
-                    public string ImgSrc { get; set; } // Sti til evt billede
-                }
-                public class Question
-                {
-                    public int QuestionNumber { get; set; }
-                    public string Text { get; set; } // Selve spørgsmålet. F/16 har større åbning end F/2?
-                    public string ImgSrc { get; set; } // Evt billede til spørgsmålet
-                    public Answer[] Answers { get; set; } // Svarmulighederne
-
-                    public class Answer
-                    {
-                        public string AnswerNumber { get; set; } // f.x. 1
-                        public string AnswerText { get; set; } // En forkert svarmulighed: Ja. Eftersom 16 er et større tal end 2 betyder det at det er en stor åbning
-                        public bool IsCorrect { get; set; } // False
-                        public string Feedback { get; set; } // F/16 ved en brændvide på 24mm giver en åbning på 24/16=1,5mm hvilket er et lille hul
-                    }
-                }
-            }
-        }
+    public sealed class Answer
+    {
+        public string AnswerNumber { get; set; } = string.Empty;
+        public string AnswerText { get; set; } = string.Empty;
+        public bool IsCorrect { get; set; }
+        public string Feedback { get; set; } = string.Empty;
     }
 }
