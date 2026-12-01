@@ -3,8 +3,10 @@
     public class CourseStorage
     {
         public string ID => $"{CourseID}_{Version}";  // Like: FotoTeknikMellem_2
-        public string Language { get; set; } // Like: DAN, ENG, GER, SVE...
+        
+        public string PartitionKey { get; set; } // Like: DAN, ENG, GER, SVE...
 
+        public string CourseGroup { get; set; } // Like Foto, Programming, IT, Language ect
         public string CourseID { get; set; } // Like: FotoTeknikMellem
         public int Version { get; set; } // like: 2
 
